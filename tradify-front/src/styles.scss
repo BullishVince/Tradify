@@ -1,0 +1,90 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+:root {
+  color-scheme: light;
+  --ink-900: #0b0f1c;
+  --ink-800: #141b2d;
+  --ink-700: #1e2840;
+  --ink-500: #3b465e;
+  --ink-300: #64708a;
+  --ink-200: #8c97ad;
+  --ink-100: #e3e7f0;
+  --canvas: #f4f0ea;
+  --sand: #e9dfd3;
+  --mint: #47f3b5;
+  --sun: #ffb224;
+  --rose: #ff4d6d;
+  --ocean: #274fef;
+  --blur: rgba(39, 79, 239, 0.14);
+  --shadow: 0 20px 60px rgba(20, 27, 45, 0.15);
+  --glass: rgba(255, 255, 255, 0.75);
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+  --mono:
+    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  --sans: "Space Grotesk", "Segoe UI", sans-serif;
+}
+
+.theme-dark {
+  color-scheme: dark;
+  --ink-900: #f5f7ff;
+  --ink-800: #d7deee;
+  --ink-700: #c2cadc;
+  --ink-500: #9ca7c2;
+  --ink-300: #7c88a8;
+  --ink-200: #59637d;
+  --ink-100: #2a3144;
+  --canvas: #0b0f1c;
+  --sand: #0f1526;
+  --mint: #47f3b5;
+  --sun: #ffb224;
+  --rose: #ff4d6d;
+  --ocean: #4c6fff;
+  --blur: rgba(76, 111, 255, 0.2);
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  --glass: rgba(15, 21, 38, 0.75);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--sans);
+  background:
+    radial-gradient(circle at 10% 10%, #fff7e8, transparent 45%),
+    radial-gradient(circle at 80% 0%, rgba(39, 79, 239, 0.2), transparent 45%),
+    linear-gradient(180deg, #f7f2ea 0%, #efe7dc 100%);
+  color: var(--ink-900);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+body.theme-dark {
+  background:
+    radial-gradient(circle at 10% 10%, rgba(76, 111, 255, 0.2), transparent 45%),
+    radial-gradient(circle at 80% 0%, rgba(255, 178, 36, 0.12), transparent 45%),
+    linear-gradient(180deg, #0b0f1c 0%, #0f1426 100%);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}

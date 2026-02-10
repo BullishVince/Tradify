@@ -1,0 +1,341 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">T</span>
+      <div class="brand-copy">
+        <span class="brand-name">Tradify</span>
+        <span class="brand-meta">GBPUSD M1 backtest studio</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div
+        class="api-pill"
+        [class.connected]="backendStatus === 'online'"
+        [class.disconnected]="backendStatus === 'offline'"
+      >
+        <span>API {{ backendStatus }}</span>
+        <small>{{ backendCheckedAt }}</small>
+      </div>
+      <button class="theme-toggle" type="button" (click)="toggleTheme()">
+        <span>{{ themeMode === 'light' ? 'Light' : 'Dark' }}</span>
+        <div class="toggle-track">
+          <div class="toggle-dot" [class.on]="themeMode === 'dark'"></div>
+        </div>
+      </button>
+      <button class="ghost-btn" type="button">Load .strat</button>
+      <button class="ghost-btn" type="button">Export report</button>
+      <button class="primary-btn" type="button" (click)="onRunBacktest()">
+        Run backtest
+      </button>
+      <div class="status-pill">Idle</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Prop firm ready</p>
+      <h1>Build strategies, pressure test them, repeat.</h1>
+      <p class="lead">
+        Configure prop rules, wire up indicators, and simulate trade
+        execution on the 2022 GBPUSD minute dataset. Your edge, your
+        constraints, instantly visualized.
+      </p>
+      <div class="metric-row">
+        @for (metric of quickMetrics; track metric.label) {
+          <div class="metric-pill">
+            <span class="metric-label">{{ metric.label }}</span>
+            <span class="metric-value">{{ metric.value }}</span>
+          </div>
+        }
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hero-card-header">
+        <span>Run overview</span>
+        <span class="hero-tag">Draft</span>
+      </div>
+      <div class="hero-card-body">
+        <div class="hero-stat">
+          <span class="hero-stat-label">Starting capital</span>
+          <span class="hero-stat-value">$50,000</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-label">Risk per trade</span>
+          <span class="hero-stat-value">1.0%</span>
+        </div>
+        <div class="hero-progress">
+          <div class="hero-progress-top">
+            <span>Target progress</span>
+            <span>0%</span>
+          </div>
+          <div class="hero-progress-track">
+            <div class="hero-progress-fill"></div>
+          </div>
+        </div>
+        <div class="hero-progress">
+          <div class="hero-progress-top">
+            <span>Drawdown used</span>
+            <span>0%</span>
+          </div>
+          <div class="hero-progress-track danger">
+            <div class="hero-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+      <button class="primary-btn block" type="button">Save preset</button>
+    </div>
+  </section>
+
+  <main class="main-grid">
+    <section class="control-column">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Backtest setup</h2>
+            <p>Capital, leverage, execution model</p>
+          </div>
+          <span class="chip">Preset: FTMO</span>
+        </div>
+        <div class="card-body grid-2">
+          <label class="field">
+            <span>Starting capital</span>
+            <input type="text" value="$50,000" />
+          </label>
+          <label class="field">
+            <span>Start date</span>
+            <input type="date" [(ngModel)]="startDate" />
+          </label>
+          <label class="field">
+            <span>Strategy</span>
+            <select [(ngModel)]="strategyId">
+              @for (strategy of strategies; track strategy) {
+                <option [value]="strategy">{{ strategy }}</option>
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span>Leverage</span>
+            <select>
+              <option>1:100</option>
+              <option>1:50</option>
+              <option>1:30</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>End date</span>
+            <input type="date" [(ngModel)]="endDate" />
+          </label>
+          <label class="field">
+            <span>Commission (per lot)</span>
+            <input type="text" value="$7.00" />
+          </label>
+          <label class="field">
+            <span>Spread model</span>
+            <select>
+              <option>Floating</option>
+              <option>Fixed</option>
+            </select>
+          </label>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Prop firm rules</h2>
+            <p>Limits to mirror funding challenges</p>
+          </div>
+          <span class="chip ghost">Risk gates</span>
+        </div>
+        <div class="card-body rules">
+          @for (rule of rules; track rule.label) {
+            <div class="rule-line">
+              <span>{{ rule.label }}</span>
+              <strong>{{ rule.value }}</strong>
+            </div>
+          }
+          <div class="rule-toggle">
+            <input id="news-filter" type="checkbox" checked />
+            <label for="news-filter">Skip high-impact news windows</label>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Strategy inputs</h2>
+            <p>Define risk and order behavior</p>
+          </div>
+          <span class="chip">Risk 1R</span>
+        </div>
+        <div class="card-body grid-2">
+          <label class="field">
+            <span>Risk per trade</span>
+            <input type="text" value="1.0%" />
+          </label>
+          <label class="field">
+            <span>Position size</span>
+            <select>
+              <option>Auto (risk-based)</option>
+              <option>Fixed lots</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Session filter</span>
+            <select>
+              <option>London + NY</option>
+              <option>London only</option>
+              <option>NY only</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Max trades/day</span>
+            <input type="number" value="5" />
+          </label>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Indicators</h2>
+            <p>Choose core signals</p>
+          </div>
+          <span class="chip ghost">5 selected</span>
+        </div>
+        <div class="card-body indicator-list">
+          @for (indicator of indicators; track indicator.name) {
+            <div class="indicator-item">
+              <div>
+                <strong>{{ indicator.name }}</strong>
+                <span>{{ indicator.detail }}</span>
+              </div>
+              <button class="toggle" type="button">
+                {{ indicator.enabled ? 'On' : 'Off' }}
+              </button>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Entry rules</h2>
+            <p>Conditions to open a trade</p>
+          </div>
+          <span class="chip">Long bias</span>
+        </div>
+        <div class="card-body rule-list">
+          @for (rule of entryRules; track $index) {
+            <div class="rule-pill">{{ rule }}</div>
+          }
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Exit rules</h2>
+            <p>When to close a trade</p>
+          </div>
+          <span class="chip ghost">Trailing</span>
+        </div>
+        <div class="card-body rule-list">
+          @for (rule of exitRules; track $index) {
+            <div class="rule-pill">{{ rule }}</div>
+          }
+        </div>
+      </article>
+    </section>
+
+    <section class="results-column">
+      <article class="card chart-card">
+        <div class="card-header">
+          <div>
+            <h2>Equity curve</h2>
+            <p>Balance growth across the test window</p>
+          </div>
+          <div class="segmented">
+            <button class="active" type="button">Equity</button>
+            <button type="button">Balance</button>
+            <button type="button">Drawdown</button>
+          </div>
+        </div>
+        <div class="chart">
+          <div class="chart-grid"></div>
+          <div class="chart-bars">
+            @for (point of equityCurve; track $index) {
+              <span class="chart-bar" [style.height.%]="point"></span>
+            }
+          </div>
+        </div>
+      </article>
+
+      <article class="card stats-card">
+        <div class="card-header">
+          <div>
+            <h2>Performance stats</h2>
+            <p>Quick snapshot from the last run</p>
+          </div>
+          <span class="chip">Mock data</span>
+        </div>
+        <div class="card-body stats-grid">
+          @for (stat of stats; track stat.label) {
+            <div class="stat-tile">
+              <span>{{ stat.label }}</span>
+              <strong>{{ stat.value }}</strong>
+              <em>{{ stat.sub }}</em>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Strategy script</h2>
+            <p>Generated .strat preview</p>
+          </div>
+          <button class="ghost-btn" type="button">Copy</button>
+        </div>
+        <div class="card-body">
+          <pre class="code-block">{{ strategyPreview }}</pre>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Recent runs</h2>
+            <p>Latest backtests</p>
+          </div>
+          <button class="ghost-btn" type="button">View all</button>
+        </div>
+        <div class="card-body">
+          <div class="run-table">
+            <div class="run-row run-head">
+              <span>Run ID</span>
+              <span>Strategy</span>
+              <span>Result</span>
+              <span>Trades</span>
+              <span>Status</span>
+              <span>Duration</span>
+            </div>
+            @for (run of recentRuns; track run.id) {
+              <div class="run-row">
+                <span>{{ run.id }}</span>
+                <span>{{ run.strategy }}</span>
+                <span>{{ run.result }}</span>
+                <span>{{ run.trades }}</span>
+                <span class="status">{{ run.status }}</span>
+                <span>{{ run.duration }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+</div>

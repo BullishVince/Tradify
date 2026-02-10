@@ -1,0 +1,89 @@
+{
+  "name": "GBPUSD Trend Ride v2",
+  "symbol": "GBPUSD",
+  "baseTimeframe": "M1",
+  "dateRange": {
+    "start": "2021-01-01",
+    "end": "2022-12-31"
+  },
+  "risk": {
+    "type": "percent",
+    "value": 1.0
+  },
+  "indicators": [
+    {
+      "id": "ema_fast",
+      "type": "EMA",
+      "timeframe": "M15",
+      "params": {
+        "period": 55
+      }
+    },
+    {
+      "id": "ema_slow",
+      "type": "EMA",
+      "timeframe": "H1",
+      "params": {
+        "period": 200
+      }
+    },
+    {
+      "id": "rsi_m5",
+      "type": "RSI",
+      "timeframe": "M5",
+      "params": {
+        "period": 14
+      }
+    },
+    {
+      "id": "sma_m1",
+      "type": "SMA",
+      "timeframe": "M1",
+      "params": {
+        "period": 20
+      }
+    },
+    {
+      "id": "bb_m1",
+      "type": "BollingerBands",
+      "timeframe": "M1",
+      "params": {
+        "period": 20,
+        "deviation": 2
+      }
+    }
+  ],
+  "patterns": [
+    {
+      "id": "engulfing_m15",
+      "type": "BullishEngulfing",
+      "timeframe": "M15"
+    }
+  ],
+  "entry": {
+    "direction": "long",
+    "conditions": [
+      "ema_fast > ema_slow",
+      "rsi_m5 > 55",
+      "close(M1) > sma_m1",
+      "engulfing_m15 == true"
+    ]
+  },
+  "exit": {
+    "takeProfit": {
+      "type": "riskReward",
+      "value": 2.0
+    },
+    "stopLoss": {
+      "type": "swingLow",
+      "lookback": 12,
+      "timeframe": "M15"
+    },
+    "trailingStop": {
+      "type": "atr",
+      "timeframe": "M15",
+      "multiplier": 1.0,
+      "period": 14
+    }
+  }
+}
